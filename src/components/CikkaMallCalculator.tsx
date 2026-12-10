@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from "react";
-import { Calculator } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Calculator, FlaskConical } from "lucide-react";
+import { MallSimulationResult, simulateMallReward } from "../api/rewardsAdmin";
 
 function q(x: number): number {
   return Math.round((Number(x) + Number.EPSILON) * 100) / 100;
@@ -16,6 +17,29 @@ export const CikkaMallCalculator: React.FC = () => {
   const [rewardPct, setRewardPct] = useState(2);
   const [shipBaseUnit, setShipBaseUnit] = useState(55);
   const [mallCommPct, setMallCommPct] = useState(22);
+
+  // Live Backend Reward Tester state
+  const [testAmount, setTestAmount] = useState(599);
+  const [testSpecial, setTestSpecial] = useState(false);
+  const [simResult, setSimResult] = useState<MallSimulationResult | null>(null);
+  const [simError, setSimError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    simulateMallReward(testAmount, testSpecial)
+      .then((res) => {
+        if (!cancelled) {
+          setSimResult(res);
+          setSimError(null);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) setSimError(err instanceof Error ? err.message : "Simulation failed");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [testAmount, testSpecial]);
 
   // Global rates from Calculation/index.html
   const productGstRate = 0.18;
@@ -224,6 +248,95 @@ export const CikkaMallCalculator: React.FC = () => {
           <div style={{ fontSize: 11, color: "#16a34a", marginTop: 2 }}>
             +{calc.boost}% boost · +{fmt(calc.mallCikkaGain)} gain
           </div>
+        </div>
+      </div>
+
+      {/* Live Backend Reward Tester with Quick Examples */}
+      <div
+        style={{
+          marginTop: 20,
+          paddingTop: 18,
+          borderTop: "1px solid #f3f4f6",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <FlaskConical size={16} color="#18181b" />
+            <span style={{ fontSize: 14, fontWeight: 600, color: "#111827" }}>
+              Live Reward Tester (Backend Engine)
+            </span>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            {[
+              { label: "₹599 Normal", amount: 599, special: false },
+              { label: "₹599 Special", amount: 599, special: true },
+              { label: "₹1,011 Normal", amount: 1011, special: false },
+              { label: "₹3,299 Special", amount: 3299, special: true },
+              { label: "₹69,511 Normal", amount: 69511, special: false },
+            ].map((ex) => (
+              <button
+                key={ex.label}
+                type="button"
+                onClick={() => {
+                  setTestAmount(ex.amount);
+                  setTestSpecial(ex.special);
+                }}
+                style={{
+                  padding: "4px 10px",
+                  borderRadius: 999,
+                  border: "1px solid #e5e7eb",
+                  backgroundColor:
+                    testAmount === ex.amount && testSpecial === ex.special ? "#18181b" : "#f9fafb",
+                  color:
+                    testAmount === ex.amount && testSpecial === ex.special ? "#ffffff" : "#374151",
+                  fontSize: 11,
+                  fontWeight: 500,
+                }}
+              >
+                {ex.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
+          <input
+            type="number"
+            min={0}
+            value={testAmount}
+            onChange={(e) => setTestAmount(Math.max(0, Number(e.target.value) || 0))}
+            placeholder="Order Amount (₹)"
+            style={{ padding: "8px 12px", borderRadius: 10, border: "1px solid #d1d5db", fontSize: 13, width: 160 }}
+          />
+          <select
+            value={testSpecial ? "special" : "normal"}
+            onChange={(e) => setTestSpecial(e.target.value === "special")}
+            style={{ padding: "8px 12px", borderRadius: 10, border: "1px solid #d1d5db", fontSize: 13 }}
+          >
+            <option value="normal">Normal Seller (1x)</option>
+            <option value="special">Special Seller (2x)</option>
+          </select>
+
+          {simError ? (
+            <span style={{ fontSize: 12, color: "#dc2626" }}>{simError}</span>
+          ) : simResult ? (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 16, fontSize: 13, color: "#111827" }}>
+              <span>
+                <strong>Cashback:</strong>{" "}
+                <span style={{ color: "#16a34a", fontWeight: 700 }}>₹{simResult.cashbackEarned}</span>
+              </span>
+              <span>
+                <strong>CI Points:</strong>{" "}
+                <span style={{ fontWeight: 700 }}>{simResult.ciPointsEarned.toLocaleString("en-IN")} pts</span>
+              </span>
+              <span>
+                <strong>Multiplier:</strong> {simResult.cashbackMultiplier ?? (testSpecial ? 2 : 1)}x
+              </span>
+              <span>
+                <strong>Effective Savings:</strong> ₹{simResult.effectiveSavings}
+              </span>
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

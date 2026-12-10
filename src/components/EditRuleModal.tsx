@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { RewardRule } from "../types/rewards";
+import { simulateMallReward } from "../api/rewardsAdmin";
 
 interface EditRuleModalProps {
   rule: RewardRule;
@@ -19,6 +20,38 @@ export const EditRuleModal: React.FC<EditRuleModalProps> = ({
   const [ciPointsMax, setCiPointsMax] = useState(rule.ciPointsMax);
   const [multiplier, setMultiplier] = useState(rule.multiplier);
   const [isActive, setIsActive] = useState(rule.isActive);
+  const [sampleAmount, setSampleAmount] = useState(1299);
+  const [previewCiPoints, setPreviewCiPoints] = useState<number | null>(null);
+  const [previewCashback, setPreviewCashback] = useState<number | null>(null);
+
+  const isMall = rule.channel === "CIKKAMALL";
+  const mult = Number(multiplier) || 1;
+  const isSpecial = mult > 1 || rule.slabCode === "MALL_SPECIAL";
+
+  useEffect(() => {
+    if (!isMall) {
+      setPreviewCiPoints(Math.floor((Number(ciPointsMin) || 0) * mult));
+      setPreviewCashback(Math.round((Number(cashbackMin) || 0) * mult * 100) / 100);
+      return;
+    }
+    let cancelled = false;
+    simulateMallReward(sampleAmount, isSpecial)
+      .then((res) => {
+        if (!cancelled) {
+          setPreviewCiPoints(res.ciPointsEarned);
+          setPreviewCashback(res.cashbackEarned);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setPreviewCiPoints(null);
+          setPreviewCashback(null);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isMall, sampleAmount, isSpecial, ciPointsMin, cashbackMin, mult]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -155,6 +188,53 @@ export const EditRuleModal: React.FC<EditRuleModalProps> = ({
               />
               Slab Active
             </label>
+          </div>
+
+          {/* Live Example Preview */}
+          <div
+            style={{
+              backgroundColor: "#f9fafb",
+              border: "1px solid #e5e7eb",
+              borderRadius: 12,
+              padding: "12px 14px",
+              display: "flex",
+              flexDirection: "column",
+              gap: 8,
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: "#111827" }}>
+                Example Check (Test Amount ₹)
+              </span>
+              <input
+                type="number"
+                min={0}
+                value={sampleAmount}
+                onChange={(e) => setSampleAmount(Math.max(0, Number(e.target.value) || 0))}
+                style={{
+                  padding: "5px 10px",
+                  borderRadius: 8,
+                  border: "1px solid #d1d5db",
+                  fontSize: 13,
+                  width: 110,
+                  textAlign: "right",
+                }}
+              />
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "#374151" }}>
+              <span>
+                Cashback:{" "}
+                <strong style={{ color: "#16a34a" }}>
+                  {previewCashback !== null ? `₹${previewCashback}` : "..."}
+                </strong>
+              </span>
+              <span>
+                CI Points:{" "}
+                <strong style={{ color: "#111827" }}>
+                  {previewCiPoints !== null ? `${previewCiPoints.toLocaleString("en-IN")} pts` : "Calculating..."}
+                </strong>
+              </span>
+            </div>
           </div>
 
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 8 }}>

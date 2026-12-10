@@ -112,7 +112,7 @@ export const MallOrdersTable: React.FC<MallOrdersTableProps> = ({
                     </div>
                     {order.rawProductPrice !== undefined && (
                       <div style={{ fontSize: 11, color: "#6b7280", marginTop: 2 }}>
-                        Raw: ₹{order.rawProductPrice.toLocaleString("en-IN")}
+                        ₹{order.rawProductPrice.toLocaleString("en-IN")}
                       </div>
                     )}
                   </td>

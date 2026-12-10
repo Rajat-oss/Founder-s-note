@@ -8,6 +8,7 @@ import { RulesTable } from "./components/RulesTable";
 import { EditRuleModal } from "./components/EditRuleModal";
 import { CikkaMallCalculator } from "./components/CikkaMallCalculator";
 import { MallOrdersTable } from "./components/MallOrdersTable";
+import { SpecialSellerPanel } from "./components/SpecialSellerPanel";
 import { AuditLogEntry, MallOrder, RewardRule, RewardsAnalytics } from "./types/rewards";
 import {
   fetchMallOrders,
@@ -19,6 +20,7 @@ import {
 const TAB_TITLES: Record<NavTab, string> = {
   dashboard: "Dashboard",
   mall: "Cikka Mall Rewards",
+  special_seller: "Special Seller Rewards",
   pay_cc: "Cikka Pay · Credit Card Slabs",
   pay_utility: "Cikka Pay · Utility Bill Slabs",
   audit: "Rewards Audit Log",
@@ -76,6 +78,7 @@ export function App() {
   const filteredRules = useMemo(() => {
     return rules.filter((r) => {
       if (activeTab === "mall" && r.channel !== "CIKKAMALL") return false;
+      if (activeTab === "special_seller" && !(r.channel === "CIKKAMALL" && (r.multiplier > 1 || r.slabCode === "MALL_SPECIAL"))) return false;
       if (activeTab === "pay_cc" && r.channel !== "CIKKAPAY_CC") return false;
       if (activeTab === "pay_utility" && r.channel !== "CIKKAPAY_UTILITY") return false;
 
@@ -201,6 +204,8 @@ export function App() {
             <MallOrdersTable orders={mallOrders} onRefresh={loadData} />
           </>
         )}
+
+        {activeTab === "special_seller" && <SpecialSellerPanel />}
 
         {activeTab === "audit" ? (
           <div

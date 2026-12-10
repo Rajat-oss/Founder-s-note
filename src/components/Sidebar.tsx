@@ -9,9 +9,10 @@ import {
   HelpCircle,
   LogOut,
   Sparkles,
+  Award,
 } from "lucide-react";
 
-export type NavTab = "dashboard" | "mall" | "pay_cc" | "pay_utility" | "audit";
+export type NavTab = "dashboard" | "mall" | "special_seller" | "pay_cc" | "pay_utility" | "audit";
 
 interface SidebarProps {
   activeTab: NavTab;
@@ -27,6 +28,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const navItems: { id: NavTab; label: string; icon: React.ReactNode }[] = [
     { id: "dashboard", label: "Dashboard", icon: <LayoutDashboard size={18} /> },
     { id: "mall", label: "Cikka Mall", icon: <ShoppingBag size={18} /> },
+    { id: "special_seller", label: "Special Seller", icon: <Award size={18} /> },
     { id: "pay_cc", label: "Cikka Pay (CC)", icon: <CreditCard size={18} /> },
     { id: "pay_utility", label: "Cikka Pay (Utility)", icon: <Zap size={18} /> },
     { id: "audit", label: "Audit Log", icon: <History size={18} /> },

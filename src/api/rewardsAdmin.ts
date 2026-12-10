@@ -52,3 +52,48 @@ export async function fetchMallOrders(): Promise<MallOrder[]> {
   const data = await res.json();
   return Array.isArray(data.orders) ? data.orders : [];
 }
+
+export async function createRewardRule(
+  rule: Omit<RewardRule, "id" | "updatedAt">
+): Promise<RewardRule> {
+  const res = await fetch(`${API_BASE}/admin/rewards/rules`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(rule),
+  });
+  if (!res.ok) throw new Error(`Failed to create rule (HTTP ${res.status})`);
+  const data = await res.json();
+  return data.rule;
+}
+
+export async function deleteRewardRule(ruleId: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/admin/rewards/rules/${ruleId}`, {
+    method: "DELETE",
+  });
+  if (!res.ok) throw new Error(`Failed to delete rule (HTTP ${res.status})`);
+}
+
+export interface MallSimulationResult {
+  orderAmount: number;
+  cashbackEarned: number;
+  cashbackRange?: [number, number];
+  isSpecialSeller?: boolean;
+  cashbackMultiplier?: number;
+  ciPointsEarned: number;
+  effectiveSavings: number;
+  status: string;
+}
+
+export async function simulateMallReward(
+  orderAmount: number,
+  isSpecialSeller: boolean
+): Promise<MallSimulationResult> {
+  const res = await fetch(`${API_BASE}/admin/rewards/simulate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ orderAmount, isSpecialSeller }),
+  });
+  if (!res.ok) throw new Error(`Failed to simulate reward (HTTP ${res.status})`);
+  const data = await res.json();
+  return data.simulation;
+}
