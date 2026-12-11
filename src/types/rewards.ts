@@ -29,32 +29,6 @@ export interface AuditLogEntry {
   timestamp: string;
 }
 
-export interface MallOrderItem {
-  id: string;
-  title: string;
-  quantity: number;
-  unitPrice: number;
-}
-
-export interface MallOrder {
-  id: string;
-  orderNumber: string;
-  customerName: string;
-  customerPhone: string;
-  customerEmail: string;
-  shippingAddress: string;
-  customerCity: string;
-  pincode: string;
-  status: string;
-  totalAmount: number;
-  rawProductPrice?: number;
-  cashbackEarned: number;
-  ciPointsEarned: number;
-  rewardStatus: string;
-  createdAt: string;
-  items: MallOrderItem[];
-}
-
 export interface RewardsAnalytics {
   totalRewardsRupees: number;
   totalRewardsChange: number;

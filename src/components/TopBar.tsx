@@ -1,18 +1,14 @@
 import React from "react";
-import { Search, Bell, Calendar } from "lucide-react";
+import { Bell, Calendar } from "lucide-react";
 
 interface TopBarProps {
   title: string;
-  searchQuery: string;
-  onSearchChange: (q: string) => void;
   timeframe: "day" | "week" | "month" | "year";
   onTimeframeChange: (tf: "day" | "week" | "month" | "year") => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
   title,
-  searchQuery,
-  onSearchChange,
   timeframe,
   onTimeframeChange,
 }) => {
@@ -40,35 +36,6 @@ export const TopBar: React.FC<TopBarProps> = ({
         </h1>
 
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              backgroundColor: "#ffffff",
-              border: "1px solid #e5e7eb",
-              borderRadius: 999,
-              padding: "8px 16px",
-              width: 260,
-            }}
-          >
-            <Search size={15} color="#9ca3af" />
-            <input
-              type="text"
-              placeholder="Search slabs, channels..."
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              style={{
-                border: "none",
-                outline: "none",
-                background: "transparent",
-                fontSize: 13,
-                color: "#111827",
-                width: "100%",
-              }}
-            />
-          </div>
-
           <button
             aria-label="Notifications"
             style={{
